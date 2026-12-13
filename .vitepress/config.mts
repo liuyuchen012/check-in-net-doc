@@ -9,7 +9,7 @@ export default defineConfig({
   description: 'AgoraIn v4 —— 签到打卡、课时点名、电子答题卡与 AI 阅卷、家校沟通、多机构运营的一体化平台',
   head: [
     ['link', { rel: 'icon', href: '/favicon.svg' }],
-    ['meta', { name: 'theme-color', content: '#4285f4' }],
+    ['meta', { name: 'theme-color', content: '#0e0f10' }],
     ['meta', { property: 'og:title', content: 'AgoraIn v4 · 把课堂的琐事收进一块屏' }],
     ['meta', { property: 'og:description', content: '签到、点名、阅卷、家校沟通，一套系统搞定' }],
     ['meta', { property: 'og:image', content: 'https://doc.615mc.cn/video/poster-16x9.jpg' }],

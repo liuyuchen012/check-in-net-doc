@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import VideoPlayer from './VideoPlayer.vue'
 import MarketingFooter from './MarketingFooter.vue'
+import FlowMock from './FlowMock.vue'
+import { EXAMPLES } from '../demo-examples'
 
 const ICONS: Record<string, string> = {
   check: '<path d="M4 12.5l5 5L20 6.5"/>',
@@ -20,6 +23,7 @@ const ICONS: Record<string, string> = {
   lock: '<rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.4"/><path d="M8.4 10.4V8a3.6 3.6 0 017.2 0v2.4"/>',
   server: '<rect x="3.4" y="4.2" width="17.2" height="6" rx="2"/><rect x="3.4" y="13.8" width="17.2" height="6" rx="2"/><path d="M7 7.2h.01M7 16.8h.01"/>',
   board: '<rect x="2.8" y="4" width="18.4" height="12.4" rx="2.2"/><path d="M7 20.4l2.6-4M17 20.4l-2.6-4"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 }
 
 const metrics = [
@@ -57,7 +61,7 @@ const blocks: Block[] = [
       { t: '积分留痕', d: '手工修正必须填原因，改不掉，可回溯到具体一次操作' },
     ],
     art: 'win',
-    src: '/shots/dashboard.webp',
+    src: '/shots/dashboard.png',
     path: '/dashboard',
     alt: 'AgoraIn 管理后台仪表盘',
     chips: ['实时上屏 · SignalR'],
@@ -130,6 +134,37 @@ const blocks: Block[] = [
   },
 ]
 
+const scenes = [
+  {
+    who: '教师',
+    title: '出卷、扫卡、复判',
+    d: '六种题型出卷，答题卡扫描后进入识别队列；主观题由教师复判确认后才计分。',
+    link: '/teaching',
+    go: '查看教学模式',
+  },
+  {
+    who: '班主任',
+    title: '每天的课堂日常',
+    d: '签到、点名、课时、积分、值日、座位都在一个后台里，改一处，处处生效。',
+    link: '/manual',
+    go: '查看使用手册',
+  },
+  {
+    who: '教务与运营',
+    title: '多所机构，各自隔离',
+    d: '机构凭激活码开通，班级、学生、成绩全部按区域过滤，权限边界在服务端。',
+    link: '/server',
+    go: '查看服务端与授权',
+  },
+  {
+    who: '家长',
+    title: '通知与成绩，一个入口',
+    d: '输入邀请码绑定孩子，通知带已读回执，成绩是否可见由隐私开关决定。',
+    link: '/miniprogram/',
+    go: '查看家长端',
+  },
+]
+
 const devices = [
   { icon: 'board', t: '教室一体机', d: 'Avalonia 桌面端，大屏 / 控制 / 教学三模式，断网也能打卡' },
   { icon: 'book', t: 'Web 管理面板', d: '20 个功能页，桌面与手机两套界面' },
@@ -161,6 +196,58 @@ const nexusPoints = [
   ['一份账号', '两个程序读写同一个 account.json，登录、换区、退出只做一次。'],
   ['一个顶栏', '课表、倒计时、提醒常驻桌面最上面一条，不占窗口也不挡板书。'],
 ]
+
+/* 示例播放：切换问题后逐步显示对应的处理步骤 */
+function usePlayer(initial: number) {
+  const index = ref(initial)
+  const shown = ref(EXAMPLES[initial].steps.length)
+  let timer: number | undefined
+
+  function stop() {
+    if (timer !== undefined) {
+      window.clearTimeout(timer)
+      timer = undefined
+    }
+  }
+
+  function run() {
+    stop()
+    const total = EXAMPLES[index.value].steps.length
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      shown.value = total
+      return
+    }
+    shown.value = 0
+    const tick = () => {
+      shown.value += 1
+      timer = shown.value < total ? window.setTimeout(tick, 680) : undefined
+    }
+    timer = window.setTimeout(tick, 360)
+  }
+
+  function select(i: number) {
+    index.value = i
+    run()
+  }
+
+  onMounted(run)
+  onUnmounted(stop)
+
+  return { index, shown, select, run }
+}
+
+const hero = usePlayer(0)
+const demo = usePlayer(0)
+const heroExample = computed(() => EXAMPLES[hero.index.value])
+const demoExample = computed(() => EXAMPLES[demo.index.value])
+
+function goDemo() {
+  document.getElementById('demo')?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  })
+  demo.run()
+}
 </script>
 
 <template>
@@ -169,19 +256,18 @@ const nexusPoints = [
     <section class="mkt-hero">
       <div class="mkt-wrap mkt-hero-grid">
         <div class="mkt-hero-text">
-          <span class="mkt-kicker"><i class="dot" />v4.5.4 已发布 · 一体机只留一个程序</span>
-          <h1 class="mkt-h1">把课堂的琐事，<br /><span class="grad">收进一块屏</span></h1>
+          <p class="mkt-eyebrow">AgoraIn · 课堂一体化平台</p>
+          <h1 class="mkt-h1">把课堂的琐事，<br />收进<span class="grad">一块屏</span>。</h1>
           <p class="mkt-hero-lead">
             签到、点名、课时、积分、值日、座位、课表、电子答题卡与阅卷、家校沟通——AgoraIn
             把这些收进一套系统。桌面端断网可用，识别在本机完成，数据按机构隔离。
           </p>
           <div class="mkt-hero-actions">
-            <a class="mkt-btn primary" href="/download">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v12M7.5 11l4.5 4.5L16.5 11"/><path d="M4 20h16"/></svg>
-              立即下载
-            </a>
-            <a class="mkt-btn ghost" href="/guide">查看文档</a>
-            <a class="mkt-btn ghost" href="https://agorain.615mc.cn" target="_blank" rel="noopener">进入平台</a>
+            <button type="button" class="mkt-btn primary" @click="goDemo">开始体验</button>
+            <button type="button" class="mkt-link" @click="hero.run()">
+              播放一遍处理过程
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="ICONS.arrow" />
+            </button>
           </div>
           <div class="mkt-hero-meta">
             <span>Windows 10 / 11</span>
@@ -189,31 +275,74 @@ const nexusPoints = [
             <span>macOS 12+</span>
             <span>Android 8+</span>
             <span>微信小程序</span>
+            <a class="mkt-link" href="/download" style="height: auto; font-size: 13px">下载客户端 →</a>
           </div>
         </div>
 
-        <div class="mkt-stage">
-          <div class="mkt-stage-glow" />
-          <div class="mkt-shot side b"><img src="/shots/points.webp" alt="积分管理" /></div>
-          <div class="mkt-shot main"><img src="/shots/dashboard.webp" alt="AgoraIn 管理后台" /></div>
-          <div class="mkt-shot side a"><img src="/shots/monitoring.webp" alt="班级监视" /></div>
-          <span class="mkt-chip c1"><i class="dot" />客观题本机判分 · 零 token</span>
-          <span class="mkt-chip c2"><i class="dot" />按机构隔离 · 加密存储</span>
+        <div class="mkt-hero-side">
+          <div class="mkt-tabs" role="group" aria-label="切换示例问题">
+            <button
+              v-for="(e, i) in EXAMPLES"
+              :key="e.key"
+              type="button"
+              :aria-pressed="hero.index.value === i"
+              @click="hero.select(i)"
+            >
+              {{ e.label }}
+            </button>
+          </div>
+          <FlowMock :example="heroExample" :shown="hero.shown.value" />
+          <p class="mkt-note">界面示意：人数、题号等均为演示样本，不是真实班级记录。</p>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 数据条 ==================== -->
+    <!-- ==================== 事实条 ==================== -->
     <section class="mkt-metrics">
-      <div class="mkt-metrics-inner">
+      <div class="mkt-wrap mkt-metrics-inner">
         <div v-for="m in metrics" :key="m.t" class="mkt-metric">
-          <b><em>{{ m.n }}</em>{{ m.u }}</b>
+          <b>{{ m.n }}{{ m.u }}</b>
           <span>{{ m.t }}</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 能力总览 ==================== -->
+    <!-- ==================== 体验区 ==================== -->
+    <section class="mkt-section" id="demo">
+      <div class="mkt-wrap mkt-demo">
+        <div class="mkt-demo-copy">
+          <span class="mkt-kicker"><i class="dot" />体验</span>
+          <h2 class="mkt-h2">换一个问题，看它怎么一步步办完</h2>
+          <p class="mkt-p">
+            下面是三个常见的工作场景。选一个问题，右侧会按顺序列出系统实际经过的处理步骤，并标出每一步依据的来源。
+          </p>
+          <ul class="mkt-demo-q">
+            <li v-for="(e, i) in EXAMPLES" :key="e.key">
+              <button type="button" :aria-pressed="demo.index.value === i" @click="demo.select(i)">
+                <span class="k">0{{ i + 1 }}</span>
+                <span>{{ e.question }}</span>
+              </button>
+            </li>
+          </ul>
+          <div class="mkt-demo-actions">
+            <button type="button" class="mkt-btn ghost sm" @click="demo.run()">重新播放</button>
+          </div>
+          <div class="mkt-demo-links">
+            <a href="/manual">使用手册</a>
+            <a href="/teaching">教学模式</a>
+            <a href="/monitoring">班级监视</a>
+          </div>
+          <p class="mkt-note" style="margin-top: 14px">
+            演示说明：这是用本地示例数据做的流程示意，不连接任何服务；真实界面的操作步骤以文档为准。
+          </p>
+        </div>
+        <div>
+          <FlowMock :example="demoExample" :shown="demo.shown.value" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 产品能力 ==================== -->
     <section class="mkt-section">
       <div class="mkt-wrap">
         <div class="mkt-head">
@@ -247,7 +376,6 @@ const nexusPoints = [
           </div>
 
           <div class="mkt-block-art">
-            <!-- 窗口截图 -->
             <div v-if="b.art === 'win'" class="mkt-win">
               <div class="mkt-win-bar">
                 <i /><i /><i />
@@ -256,19 +384,16 @@ const nexusPoints = [
               <img :src="b.src" :alt="b.alt" loading="lazy" />
             </div>
 
-            <!-- 答题卡纸 -->
             <div v-else-if="b.art === 'paper'" class="mkt-paper">
               <img :src="b.src" :alt="b.alt" loading="lazy" />
             </div>
 
-            <!-- 手机 -->
             <div v-else-if="b.art === 'phone'" class="mkt-phone">
               <div class="mkt-phone-inner">
                 <img :src="b.src" :alt="b.alt" loading="lazy" />
               </div>
             </div>
 
-            <!-- 区域隔离示意 -->
             <div v-else class="mkt-region">
               <div class="mkt-region-node primary">
                 <span class="n">主区域</span>
@@ -291,6 +416,25 @@ const nexusPoints = [
       </div>
     </section>
 
+    <!-- ==================== 使用场景 ==================== -->
+    <section class="mkt-section">
+      <div class="mkt-wrap">
+        <div class="mkt-head">
+          <span class="mkt-kicker"><i class="dot" />使用场景</span>
+          <h2 class="mkt-h2">谁在用，用它做什么</h2>
+          <p class="mkt-p">不同角色看到的是不同的界面，背后是同一份数据。点开可查看对应的文档说明。</p>
+        </div>
+        <div class="mkt-scenes">
+          <a v-for="s in scenes" :key="s.who" class="mkt-scene" :href="s.link">
+            <span class="who">{{ s.who }}</span>
+            <h4>{{ s.title }}</h4>
+            <p>{{ s.d }}</p>
+            <span class="go">{{ s.go }} →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 多端 ==================== -->
     <section class="mkt-section tight">
       <div class="mkt-wrap">
@@ -304,7 +448,7 @@ const nexusPoints = [
         <div class="mkt-devices">
           <div v-for="d in devices" :key="d.t" class="mkt-device">
             <span class="ico">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" v-html="ICONS[d.icon]" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" v-html="ICONS[d.icon]" />
             </span>
             <h4>{{ d.t }}</h4>
             <p>{{ d.d }}</p>
@@ -319,15 +463,15 @@ const nexusPoints = [
         <div class="mkt-spotlight">
           <div class="mkt-spotlight-grid">
             <div>
-              <span class="mkt-kicker"><i class="dot" />v4.5.4 新增</span>
-              <h2 class="mkt-h2" style="margin-top: 18px">一体机上，只留一个程序</h2>
+              <span class="mkt-kicker"><i class="dot" />AgoraIn Nexus</span>
+              <h2 class="mkt-h2">一体机上，只留一个程序</h2>
               <p class="mkt-p">
                 AgoraIn Nexus 把 AgoraIn 的后台服务与 ClassIsland 的课表外壳合成单进程：启动先挂后台，
                 再把顶栏拉起来，三秒后自动打开工作台。两个程序从此认同一份账号。
               </p>
               <ul class="mkt-checklist">
                 <li v-for="p in nexusPoints" :key="p[0]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5" /></svg>
                   <b>{{ p[0] }}</b>　{{ p[1] }}
                 </li>
               </ul>
@@ -357,7 +501,7 @@ const nexusPoints = [
         <div class="mkt-grid3">
           <div v-for="s in security" :key="s.t" class="mkt-card">
             <span class="ico">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" v-html="ICONS[s.icon]" />
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" v-html="ICONS[s.icon]" />
             </span>
             <h4>{{ s.t }}</h4>
             <p>{{ s.d }}</p>
@@ -385,7 +529,7 @@ const nexusPoints = [
       <div class="mkt-wrap">
         <div class="mkt-cta">
           <h2 class="mkt-h2">把时间还给课堂</h2>
-          <p class="mkt-p" style="max-width: 560px; margin: 0 auto">
+          <p class="mkt-p" style="max-width: 560px">
             机构可自助注册，凭激活码开通；也可以自配 AI 密钥，不受平台额度限制。需要演示或商业授权，欢迎联系我们。
           </p>
           <div class="mkt-cta-actions">

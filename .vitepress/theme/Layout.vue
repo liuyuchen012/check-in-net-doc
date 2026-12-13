@@ -32,22 +32,7 @@ onMounted(() => applyTheme(route.path))
 <template>
   <DefaultTheme.Layout>
     <template #nav-bar-content-after>
-      <a v-if="isMarketing" class="mkt-nav-dl" href="/download">
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M12 3.5v12M7.5 11l4.5 4.5L16.5 11" />
-          <path d="M4 20h16" />
-        </svg>
-        立即下载
-      </a>
+      <a v-if="isMarketing" class="mkt-nav-dl" href="/download">立即下载</a>
     </template>
   </DefaultTheme.Layout>
 </template>

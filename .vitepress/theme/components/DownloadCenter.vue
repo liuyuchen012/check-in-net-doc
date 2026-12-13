@@ -250,7 +250,7 @@ onMounted(load)
             </div>
 
             <div class="fmt">{{ p.fmt }}</div>
-            <div v-if="meta(p.primary.slug)" class="fmt" style="color: #8fb4f5">
+            <div v-if="meta(p.primary.slug)" class="fmt" style="color: var(--mkt-brand)">
               {{ meta(p.primary.slug) }}
             </div>
           </div>
@@ -263,7 +263,7 @@ onMounted(load)
           </a>
         </div>
 
-        <p class="mkt-p" style="text-align: center; font-size: 13px; margin-top: 22px; color: #66788f">
+        <p class="mkt-p" style="text-align: center; font-size: 13px; margin-top: 22px; color: var(--mkt-dim)">
           所有文件由 agorain.615mc.cn 统一分发，带单连接限速与并发保护；下载后可用清单里的 SHA256 校验。
         </p>
       </div>
@@ -294,12 +294,12 @@ onMounted(load)
               <li v-for="s in steps" :key="s[0]"><b>{{ s[0] }}</b>　{{ s[1] }}</li>
             </ol>
             <p style="margin-top: 16px; font-size: 13px">
-              扫卡工作站是<strong style="color: #e6eefb">独立程序</strong>，需要扫卡的电脑单独下载；
+              扫卡工作站是<strong style="color: var(--mkt-ink)">独立程序</strong>，需要扫卡的电脑单独下载；
               客户端与 ClassIsland 不再内置扫卡入口。
             </p>
             <p style="font-size: 13px">
               完整包内含 GPL-3.0 的定制版 ClassIsland，源码随包提供，详见
-              <a href="/license" style="color: #9dc0fb">开源许可声明</a>。
+              <a href="/license" style="color: var(--mkt-brand)">开源许可声明</a>。
             </p>
           </div>
         </div>
