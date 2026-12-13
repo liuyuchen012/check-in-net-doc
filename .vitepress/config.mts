@@ -45,6 +45,7 @@ export default defineConfig({
             text: '能力说明',
             items: [
               { text: '功能特性', link: '/features' },
+              { text: 'AI 助手', link: '/ai' },
               { text: '教学模式', link: '/teaching' },
               { text: '班级监视', link: '/monitoring' },
               { text: '定制版 ClassIsland', link: '/custom-classisland' },
@@ -77,7 +78,7 @@ export default defineConfig({
     sidebar: {
       '/miniprogram/': [
         {
-          text: '家长端小程序',
+          text: '微信小程序',
           items: [
             { text: '项目简介', link: '/miniprogram/' },
             { text: '功能特性', link: '/miniprogram/features' },

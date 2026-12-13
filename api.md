@@ -39,8 +39,41 @@ description: AgoraIn v4 服务端 /api/v4 接口概览、鉴权与实时通道
 | License | `/license` | 服务器授权状态与激活 |
 | Smtp | `/smtp` | 邮件服务配置与测试 |
 | AiSettings | `/ai-settings` | AI 地址 / 密钥 / 模型 / 提示词模板 / 调用日志 |
+| DSH / MCP | `/dsh` · `/mcp` | AI 助手会话换票、OpenAI 兼容模型代理、写操作审批；MCP（`/mcp/v1`）仅供网关回环调用 |
 | Update | `/update` | 版本检查（GitHub Releases 代理） |
 | ClassIslandCompat | `/api/profile_pull` 等 | 一体机插件兼容接口（无 `/v4` 前缀，密码鉴权） |
+
+## AI 助手与 MCP（v4.3）
+
+AI 助手（DSH）相关端点：
+
+| 端点 | 方法 | 说明 |
+| --- | --- | --- |
+| `/dsh/session` | POST | 平台 JWT → DSH 短时令牌（仅 admin / owner；区域需开启 AI 功能） |
+| `/dsh/model/v1/chat/completions` | POST | OpenAI 兼容模型代理（非流式/流式），按 usage 扣区域 AI 额度，402=额度不足 |
+| `/dsh/model/v1/models` | GET | 固定模型清单（`deepseek-chat` / `deepseek-vision`） |
+| `/dsh/approvals` | GET | 当前用户待确认的写操作（小程序 AI 页轮询） |
+| `/dsh/approvals/{id}/approve` | POST | 允许一次写操作 |
+| `/dsh/approvals/{id}/deny` | POST | 拒绝 |
+
+MCP 端点 `POST /mcp/v1`（JSON-RPC，Streamable HTTP）只接受 DSH 令牌且**仅限容器回环**，公网 nginx 对 `/mcp/` 返回 444。
+工具共 21 个：20 个只读（班级/学生/打卡/课时/试卷成绩/资源/设备监视/ERP）+ 1 个写工具 `agorain_api`。
+
+### 写操作审批流程
+
+```
+AI 调 agorain_api（method/path/body）
+        │
+        ├─ 系统管理员（完全访问）──────────────► 直接执行（以该用户身份回环调用平台接口）
+        │
+        └─ 其他角色 ──► 登记审批单，返回 approval_required + approvalId（不执行）
+                              │
+                     用户在小程序/网页确认 ──► AI 带 approvalId 重试 ──► 校验参数哈希后执行一次
+```
+
+- 审批单 10 分钟有效、绑定「方法 + 接口 + 请求体」哈希、一次性消费
+- 写工具禁止访问 `/auth`、`/dsh`、`/sso`、`/guest`，防止改密码与自我提权
+- 执行权限与普通接口完全一致：子账号/机构账号只能做自己有权做的事
 
 ## 鉴权
 

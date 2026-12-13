@@ -132,6 +132,20 @@ CI（GitHub Actions）在 push / PR 时跑门禁与 Web 面板构建校验，打
 | 远程存储缓存 | 只淘汰**已确认上传成功**的本机副本，远程不可用时排队补传 |
 | 前端缓存 | Web 面板已开启过期自愈：加载新版本后自动提示并刷新 |
 
+## 七、AI 助手（DSH，可选）
+
+AI 助手由独立网关 `v4/dsh-gateway` 提供：每个用户一个隔离的 DSH 实例，模型走平台自己的
+DeepSeek 配置与区域额度，MCP 只读平台数据并支持受控写操作（需审批）。
+
+```bash
+python v4/deploy-dsh.py --host <host> --user <user>   --public-host agorain.615mc.cn   --edu-base-url http://127.0.0.1:5250   --sso-login-url https://agorain.615mc.cn/sso/login
+```
+
+- nginx：`/dsh/` 反代 `127.0.0.1:3080`；`/mcp/` 直接返回 444（MCP 只允许容器回环）
+- `appsettings.json` 需配置固定的 `Dsh__TokenKey`（否则服务端重启后令牌立即失效）
+- 更新服务端 MCP 工具后，需要**重启/回收 DSH 实例**，模型才能看到新工具
+- 小程序 AI 助手为原生页面，不依赖 web-view 业务域名；其它 web-view 页面仍需在小程序后台配置业务域名
+
 ## 相关阅读
 
 - [快速开始](/guide) · [API 文档](/api) · [服务端与授权](/server) · [常见问题](/faq)

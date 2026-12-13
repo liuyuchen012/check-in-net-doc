@@ -1,6 +1,6 @@
 ---
 title: 文档归档
-description: AgoraIn 历史版本文档归档 —— v3.2 / v2.8 / v2.7
+description: AgoraIn 历史版本文档归档 —— v4.2 / v3.2 / v2.8 / v2.7
 sidebar: false
 aside: false
 ---
@@ -12,6 +12,17 @@ aside: false
 当前版本的所有文档请访问 [功能特性](/features)、[快速开始](/guide) 或 [下载中心](/download)。
 
 <div class="ag-archive-grid">
+
+<a class="ag-card ag-archive-card" href="/archive/v4.2/">
+  <div class="ag-archive-head">
+    <span class="ag-archive-ver">v4.2</span>
+    <span class="ag-archive-tag">v4 世代 · 快照</span>
+  </div>
+  <p class="ag-archive-desc">
+    v4.3 之前的文档快照：石墨界面改版前的功能说明、接口与小程序文档（不含 AI 原生聊天与写操作审批）。
+  </p>
+  <span class="ag-archive-link">进入 v4.2 文档 →</span>
+</a>
 
 <a class="ag-card ag-archive-card" href="/archive/v3.2/">
   <div class="ag-archive-head">
