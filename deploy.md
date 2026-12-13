@@ -134,7 +134,7 @@ CI（GitHub Actions）在 push / PR 时跑门禁与 Web 面板构建校验，打
 
 ## 七、AI 助手（DSH，可选）
 
-AI 助手由独立网关 `v4/dsh-gateway` 提供：每个用户一个隔离的 DSH 实例，模型走平台自己的
+AI 助手由独立网关 `v4/dsh-gateway` 提供（DSH 本身是单用户工具、没有多租户隔离，隔离由本网关实现）：每个用户一个 DSH 实例，模型走平台自己的
 DeepSeek 配置与区域额度，MCP 只读平台数据并支持受控写操作（需审批）。
 
 ```bash
